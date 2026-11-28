@@ -23,13 +23,16 @@ def softmax_loss_and_gradient(W, X, C):
 #Epoch == Enough steps to see the whole dataset once
 #Mini-batch	== a small group of samples used for one step
 '''regular SGD'''
-def stochastic_grad_descent(W, X, C, grad_func, 
+def stochastic_grad_descent(W, X, C, grad_func=None, 
                             epochs=100, learning_rate=0.1, 
                             batch_size=32, stopping_threshold=1e-6):
     m = X.shape[1]  # The number of data points
     new_w = W.copy()
     previous_loss = np.inf
     num_of_batches = m // batch_size
+    history = []
+    if grad_func is None:
+        grad_func = softmax_loss_and_gradient
 
     for k in range(epochs):
         # Shuffle the data
@@ -46,21 +49,25 @@ def stochastic_grad_descent(W, X, C, grad_func,
             new_w -= learning_rate * g
             epoch_loss += loss
         epoch_loss /= num_of_batches
+        history.append(epoch_loss)
 
         if abs(previous_loss - epoch_loss) < stopping_threshold:
-            return new_w
+            return new_w ,history
         previous_loss = epoch_loss
-    return new_w
+    return new_w, history
 
 
 '''Optimized SGD -> ADAM'''
-def adam_sgd(W, X, C, grad_func, epochs=100, learning_rate=0.001,
+def adam_sgd(W, X, C, grad_func=None, epochs=100, learning_rate=0.001,
          batch_size=32, beta1=0.9, beta2=0.999, eps=1e-8,
          stopping_threshold=1e-6):
     m = X.shape[1]
     new_w = W.copy()
     previous_loss = np.inf
     num_of_batches = m // batch_size
+    history = []
+    if grad_func is None:
+        grad_func = softmax_loss_and_gradient
 
     '''ADAM ADDITIONS'''
     m2 = np.zeros_like(new_w)
@@ -91,9 +98,10 @@ def adam_sgd(W, X, C, grad_func, epochs=100, learning_rate=0.001,
             
             epoch_loss += loss
         epoch_loss /= num_of_batches
+        history.append(epoch_loss)
 
         if abs(previous_loss - epoch_loss) < stopping_threshold:
-            return new_w
+            return new_w, history
         previous_loss = epoch_loss
 
-    return new_w
+    return new_w, history
