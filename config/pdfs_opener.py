@@ -10,12 +10,12 @@ from difflib import SequenceMatcher
 
 '''=========================== pdf searching funcs ====================='''
 #names of pdfs
-names = ["GradTest.pdf"]
+names = ["GradTest.pdf", "LeastSquaresPart1.pdf", "StochasticOPT.pdf"] 
 
 PDF_DIR = Path(__file__).parent.parent / "notes"
 
 #closest match searcher
-def closest_match(name, pdfs_list, threshold=0.7):
+def closest_match(name, pdfs_list, threshold=0.6):
     best_score = 0.0
     best_match = None
     for file_name in pdfs_list:
