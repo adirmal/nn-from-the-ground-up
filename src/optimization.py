@@ -1,55 +1,46 @@
 import numpy as np
-
+from src.softmax import softmax_loss_and_gradient
 
 #Stochastic == random
 '''as seen in 'search: stochast'''
-
-'''leon's gd - need to delete after merge'''
-def softmax_loss_and_gradient(W, X, C):
-    num_of_samples = X.shape[1] #m
-    Z = W.T @ X
-    max_Z = np.max(Z, axis=0, keepdims=True) #the maximum value of each sample's logits
-    z_shifted = Z - max_Z # the shifted logits to avoid numerical instability
-    exp_z = np.exp(z_shifted) #the exponentials of the shifted logits
-    sum_exp_z = np.sum(exp_z, axis=0, keepdims=True)   #the sum of the exponentials for each sample
-    P = exp_z / sum_exp_z
-    log_p = z_shifted - np.log(sum_exp_z)  #becuase algorithm is more stable when we use log-sum-exp trick
-    loss = -np.sum(C * log_p) / num_of_samples #the average loss
-    grad_W = X @ (P - C).T / num_of_samples      #the gradient of the loss with respect to W
-
-    return loss, grad_W
 
 
 #Epoch == Enough steps to see the whole dataset once
 #Mini-batch	== a small group of samples used for one step
 '''regular SGD'''
 def stochastic_grad_descent(W, X, C, grad_func=None, 
-                            epochs=100, learning_rate=0.1, 
-                            batch_size=32, stopping_threshold=1e-6):
+                            epochs=100, learning_rate=0.01, 
+                            batch_size=32, stopping_threshold=1e-6, callback=None,
+                            lr_decay=1.0, decay_every=50):
     m = X.shape[1]  # The number of data points
     new_w = W.copy()
     previous_loss = np.inf
-    num_of_batches = m // batch_size
     history = []
     if grad_func is None:
         grad_func = softmax_loss_and_gradient
 
     for k in range(epochs):
+        lr = learning_rate * lr_decay ** (k // decay_every)  # decays every decay_every epochs
         # Shuffle the data
         indices = np.random.permutation(m)
         X = X[:, indices] #choosing the correct random x_i
         C = C[:, indices] #choosing the correct random y_i
         
         epoch_loss = 0.0
-        for i in range(num_of_batches):
-            start = i * batch_size
+        num_of_batches = 0
+        for start in range(0, m, batch_size):
             batch_X = X[:, start : start + batch_size]
             batch_C = C[:, start : start + batch_size]
             loss, g = grad_func(new_w, batch_X, batch_C)
-            new_w -= learning_rate * g
+            new_w -= lr * g
             epoch_loss += loss
+            num_of_batches += 1
+
         epoch_loss /= num_of_batches
         history.append(epoch_loss)
+        
+        if callback is not None and callback(k, new_w):
+            return new_w, history
 
         if abs(previous_loss - epoch_loss) < stopping_threshold:
             return new_w ,history
@@ -58,13 +49,13 @@ def stochastic_grad_descent(W, X, C, grad_func=None,
 
 
 '''Optimized SGD -> ADAM'''
-def adam_sgd(W, X, C, grad_func=None, epochs=100, learning_rate=0.001,
+def adam_sgd(W, X, C, grad_func=None, epochs=100, learning_rate=0.01,
          batch_size=32, beta1=0.9, beta2=0.999, eps=1e-8,
-         stopping_threshold=1e-6):
+         stopping_threshold=1e-6, callback=None,
+         lr_decay=1.0, decay_every=50):
     m = X.shape[1]
     new_w = W.copy()
     previous_loss = np.inf
-    num_of_batches = m // batch_size
     history = []
     if grad_func is None:
         grad_func = softmax_loss_and_gradient
@@ -76,13 +67,14 @@ def adam_sgd(W, X, C, grad_func=None, epochs=100, learning_rate=0.001,
     '''ADAM ADDITIONS END'''
 
     for k in range(epochs):
+        lr = learning_rate * lr_decay ** (k // decay_every)  # decays every decay_every epochs
         indices = np.random.permutation(m)
         X = X[:, indices]
         C = C[:, indices]
 
         epoch_loss = 0.0
-        for i in range(num_of_batches):
-            start = i * batch_size
+        num_of_batches = 0
+        for start in range(0, m, batch_size):
             batch_X = X[:, start : start + batch_size]
             batch_C = C[:, start : start + batch_size]
             loss, g = grad_func(new_w, batch_X, batch_C)
@@ -93,12 +85,15 @@ def adam_sgd(W, X, C, grad_func=None, epochs=100, learning_rate=0.001,
             v = beta2 * v + (1 - beta2) * g**2
             m_hat = m2 / (1 - beta1**t)
             v_hat = v / (1 - beta2**t)
-            new_w -= learning_rate * m_hat / (np.sqrt(v_hat) + eps)
+            new_w -= lr * m_hat / (np.sqrt(v_hat) + eps)
             '''ADAM ADDITIONS END'''
             
             epoch_loss += loss
+            num_of_batches += 1
         epoch_loss /= num_of_batches
         history.append(epoch_loss)
+        if callback is not None and callback(k, new_w):
+            return new_w, history
 
         if abs(previous_loss - epoch_loss) < stopping_threshold:
             return new_w, history
