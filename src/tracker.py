@@ -1,5 +1,5 @@
 import numpy as np
-from softmax import softmax_loss_and_gradient, accuracy
+from src.softmax import softmax_loss_and_gradient, accuracy
 
 
 def make_tracker(Xt, Ct, Xv, Cv, sample=1000,patience=10):
@@ -34,7 +34,7 @@ def make_tracker(Xt, Ct, Xv, Cv, sample=1000,patience=10):
     best_val_acc = -np.inf
     epochs_without_improvement = 0
 
-    def callback(W):
+    def callback(epoch, W):
         nonlocal best_val_acc, epochs_without_improvement
 
         # Calculate training loss
@@ -67,8 +67,9 @@ def make_tracker(Xt, Ct, Xv, Cv, sample=1000,patience=10):
 
 
 if __name__ == "__main__":
+    from src.optimization import stochastic_grad_descent
 
-    from data import load_dataset
+    from src.data import load_dataset
 
     Xt, Ct, Xv, Cv = load_dataset("SwissRollData")
 
@@ -78,14 +79,19 @@ if __name__ == "__main__":
         Xt, Ct, Xv, Cv, patience=3
     )
 
-    for epoch in range(1, 6):
-
-        should_stop = callback(W)
-
-        print("Epoch:", epoch)
-        print("Should stop:", should_stop)
-
-        if should_stop:
-            break
+    W_final, optimizer_history = stochastic_grad_descent(
+        W, Xt, Ct,
+        grad_func=softmax_loss_and_gradient,
+        epochs=100,
+        learning_rate=0.1,
+        batch_size=64,
+        callback=callback
+    )
 
     print(history)
+    
+print("Number of epochs:", len(history["train_acc"]))
+print("Training accuracy:", history["train_acc"])
+print("Validation accuracy:", history["val_acc"])
+print("Training loss:", history["train_loss"])
+print("Validation loss:", history["val_loss"])
