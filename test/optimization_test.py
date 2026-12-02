@@ -1,57 +1,13 @@
 import numpy as np
 import matplotlib.pyplot as plt
-import matplotlib
-import seaborn as sns
-from scipy.io import loadmat
 import os
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.optimization import stochastic_grad_descent, adam_sgd
+from src.softmax import softmax_loss_and_gradient
+from src.data import load_dataset
+from src.tracker import make_tracker
 
 
-d_swiss = loadmat("data/SwissRollData.mat")
-
-Yt_swiss, Ct_swiss = d_swiss["Yt"], d_swiss["Ct"]
-Yv_swiss, Cv_swiss = d_swiss["Yv"], d_swiss["Cv"]
-Xt_swiss = np.vstack([Yt_swiss, np.ones((1, Yt_swiss.shape[1]))])
-Xv_swiss = np.vstack([Yv_swiss, np.ones((1, Yv_swiss.shape[1]))])
-W0_swiss = np.zeros([Xt_swiss.shape[0], Ct_swiss.shape[0]])
-
-d_GMM = loadmat("data/GMMData")
-
-Yt_GMM, Ct_GMM = d_GMM["Yt"], d_GMM["Ct"]
-Yv_GMM, Cv_GMM = d_GMM["Yv"], d_GMM["Cv"]
-Xt_GMM = np.vstack([Yt_GMM, np.ones((1, Yt_GMM.shape[1]))])
-Xv_GMM = np.vstack([Yv_GMM, np.ones((1, Yv_GMM.shape[1]))])
-W0_gmm = np.zeros([Xt_GMM.shape[0], Ct_GMM.shape[0]])
-
-
-new_W1 , history1 = stochastic_grad_descent(W0_swiss, Xt_swiss, Ct_swiss)
-new_W2, history2 = stochastic_grad_descent(W0_gmm, Xt_GMM, Ct_GMM)
-new_W3, history3 = adam_sgd(W0_gmm, Xt_GMM, Ct_GMM)
-
-fig, axes = plt.subplots(1, 3, figsize=(10,4))
-axes[0].plot(range(1, len(history1) + 1), history1)
-axes[0].set_title("Swiss Roll")
-axes[0].set_xlabel("epoch")
-axes[0].set_ylabel("loss")
-
-axes[1].plot(range(1, len(history2) + 1), history2)
-axes[1].set_title("GMM")
-axes[1].set_xlabel("epoch")
-axes[1].set_ylabel("loss")
-
-axes[2].plot(range(1, len(history3) + 1), history3)
-axes[2].set_title("GMM ADAM SGD")
-axes[2].set_xlabel("epoch")
-axes[2].set_ylabel("loss")
-
-plt.tight_layout()
-plt.savefig("swissroll_loss", dpi = 150, bbox_inches = "tight")
-plt.show()
 
 
 
@@ -99,3 +55,34 @@ def plot_history(history, dataset_name, optimizer_name):
                 dpi=300,
                 bbox_inches="tight")
     plt.close()
+    
+    
+    
+if __name__ == "__main__":
+
+    datasets = ["SwissRollData", "GMMData"]
+
+    for dataset_name in datasets:
+
+        Xt, Ct, Xv, Cv = load_dataset(dataset_name)
+    
+        # Initialize weights
+        W = np.zeros((Xt.shape[0], Ct.shape[0]))  # Initialize weights to zeros
+
+        # Create tracker
+        callback, history = make_tracker(Xt, Ct, Xv, Cv, patience=10)
+
+        # Train the model using SGD
+        W_final, optimizer_history = stochastic_grad_descent(
+        W, Xt, Ct,
+        grad_func=softmax_loss_and_gradient,
+        epochs=100,
+        learning_rate=0.01,
+        batch_size=64,
+        callback=callback
+    )
+        # Plot training results
+        plot_history(history, dataset_name, "SGD")
+        print("Number of epochs:", len(history["train_acc"]))
+        print("Final training accuracy:", history["train_acc"][-1])
+        print("Final validation accuracy:", history["val_acc"][-1])
