@@ -15,3 +15,11 @@ def softmax_loss_and_gradient(W, X, C):
     grad_W = X @ (P - C).T / num_of_samples #the gradient of the loss with respect to W
     
     return loss, grad_W
+
+def accuracy(W, X, C): #this function calculates the accuracy of the model's predictions given the weights W, input data X, and true labels C.
+    Z = W.T @ X
+    predictions = np.argmax(Z, axis=0)
+    true_labels = np.argmax(C, axis=0)
+    acc = np.mean(predictions == true_labels) * 100 #the accuracy is calculated as the percentage of correct predictions out of the total number of samples.
+    return acc
+
