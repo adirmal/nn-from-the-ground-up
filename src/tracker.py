@@ -90,8 +90,8 @@ if __name__ == "__main__":
 
     print(history)
     
-print("Number of epochs:", len(history["train_acc"]))
-print("Training accuracy:", history["train_acc"])
-print("Validation accuracy:", history["val_acc"])
-print("Training loss:", history["train_loss"])
-print("Validation loss:", history["val_loss"])
+    print("Number of epochs:", len(history["train_acc"]))
+    print("Training accuracy:", history["train_acc"])
+    print("Validation accuracy:", history["val_acc"])
+    print("Training loss:", history["train_loss"])
+    print("Validation loss:", history["val_loss"])
