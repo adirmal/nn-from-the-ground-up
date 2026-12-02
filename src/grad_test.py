@@ -1,7 +1,7 @@
 
 import numpy as np
 import matplotlib.pyplot as plt
-
+import os
 
 def gradient_test(func, W, X, C):
 
@@ -69,7 +69,8 @@ def gradient_test(func, W, X, C):
     plt.legend()
     plt.grid(True)
 
-    plt.savefig("gradient_test.png", dpi=300, bbox_inches="tight")
+    os.makedirs("figures", exist_ok=True)
+    plt.savefig("figures/gradient_test.png", dpi=300, bbox_inches="tight")
     plt.show()
 
     return epsilons, first_errors, second_errors
