@@ -38,14 +38,17 @@ if __name__ == "__main__":
                                       f"LR={learning_rate}, Batch={batch_size}")
                 np.random.seed(42) #seeing the same results each time because of the same random seed
                 W = np.zeros((Xt.shape[0], Ct.shape[0]))  # Initialize weights to zeros
-                callback, history = make_tracker(Xt, Ct, Xv, Cv, patience=10)
+                callback, history = make_tracker(Xt, Ct, Xv, Cv, patience=25)
                 W_final, optimizer_history = optimizer(
                     W, Xt, Ct,
                     grad_func=softmax_loss_and_gradient,
                     epochs=100,
                     learning_rate=learning_rate,
                     batch_size=batch_size,
-                    callback=callback
+                    callback=callback,
+                    stopping_threshold=0,
+                    lr_decay=0.5,
+                    decay_every=20
                 )
                 final_val_acc = accuracy(W_final, Xv, Cv) #this line is calculating the final validation accuracy of the model after training using the specified optimizer, learning rate, and batch size. It uses the accuracy function to evaluate how well the trained weights (W_final) perform on the validation dataset (Xv, Cv).
                 result = {
