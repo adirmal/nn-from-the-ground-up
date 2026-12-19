@@ -13,11 +13,11 @@ from src.tracker import make_tracker
 
 def plot_history(history, dataset_name, optimizer_name):
    
-    os.makedirs("figures", exist_ok=True) #this line is creating a directory named "figures" if it doesn't already exist. The exist_ok=True argument prevents an error if the directory already exists.
+    os.makedirs("figures", exist_ok=True) 
 
     num_epochs = len(history["train_acc"])
 
-    epochs = np.arange(1, num_epochs + 1) #the line is creating an array of epoch numbers from 1 to the total number of epochs, which will be used as the x-axis for plotting accuracy over epochs.
+    epochs = np.arange(1, num_epochs + 1) 
 
     # Accuracy plot
     plt.figure()
@@ -33,7 +33,7 @@ def plot_history(history, dataset_name, optimizer_name):
     plt.grid(True)
 
     # Save the figure
-    plt.savefig( #plt.savefig() is a function from the matplotlib library that saves the current figure to a file. In this case, it saves the accuracy plot as a PNG image in the "figures" directory, with a filename that includes the optimizer name and dataset name.
+    plt.savefig( 
     f"figures/{optimizer_name}_{dataset_name}_accuracy.png",
     dpi=300,
     bbox_inches="tight"
@@ -44,7 +44,7 @@ def plot_history(history, dataset_name, optimizer_name):
     plt.figure()
 
     plt.plot(epochs, history["train_loss"], label="Train Loss") #this line is plotting the training loss over epochs
-    plt.plot(epochs, history["val_loss"], label="Validation Loss") #this line is plotting the validation loss over epochs
+    plt.plot(epochs, history["val_loss"], label="Validation Loss") 
 
     plt.xlabel("Epoch")
     plt.ylabel("Loss")

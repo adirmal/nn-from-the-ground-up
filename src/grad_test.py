@@ -44,8 +44,9 @@ def gradient_test(func, W, X, C):
     second_errors = np.array(second_errors)
 
     # Calculate error ratios
-    first_ratios = first_errors[:-1] / first_errors[1:] #this calculates the ratio of consecutive first errors, which can help assess the convergence rate of the gradient approximation.
-    second_ratios = second_errors[:-1] / second_errors[1:] #this calculates the ratio of consecutive second errors, which can help assess the convergence rate of the gradient approximation.
+    # Expected ratios are 2 and 4 as epsilon is halved.
+    first_ratios = first_errors[:-1] / first_errors[1:] 
+    second_ratios = second_errors[:-1] / second_errors[1:] 
 
     print("First error ratios:", first_ratios)
     print("Second error ratios:", second_ratios)
@@ -78,7 +79,7 @@ def gradient_test(func, W, X, C):
 
 if __name__ == "__main__":
 
-    from softmax import softmax_loss_and_gradient
+    from src.softmax import softmax_loss_and_gradient
 
     np.random.seed(42) #each time we run the code, we will get the same random numbers and results. This is useful for debugging and reproducibility.
 

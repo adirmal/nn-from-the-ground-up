@@ -1,13 +1,7 @@
 import numpy as np
 from src.softmax import softmax_loss_and_gradient
 
-#Stochastic == random
-'''as seen in 'search: stochast'''
-
-
-#Epoch == Enough steps to see the whole dataset once
-#Mini-batch	== a small group of samples used for one step
-'''regular SGD'''
+"""Minimize the objective using mini-batch SGD."""
 
 def stochastic_grad_descent(W, X, C, grad_func=None,
                             epochs=100, learning_rate=0.01,

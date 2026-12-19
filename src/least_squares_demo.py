@@ -4,7 +4,7 @@ verify that our SGD / ADAM optimizers really minimize a known problem.
 
     min_w  1/(2m) * ||A w - b||^2
 
-We know the exact answer x* (np.linalg.lstsq), so we can measure how close
+We compute the reference solution using the normal equations, so we can measure how close
 the optimizer gets to it after every epoch.
 
 Run from the repo root:   py src/least_squares_demo.py

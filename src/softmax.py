@@ -8,7 +8,6 @@ import numpy as np
 
 
 def softmax_loss_and_gradient(W, X, C):
-    num_of_classes = W.shape[1] #l
     num_of_samples = X.shape[1] #m
     Z = W.T @ X
     max_Z = np.max(Z, axis=0, keepdims=True) #the maximum value of each sample's logits
@@ -23,7 +22,9 @@ def softmax_loss_and_gradient(W, X, C):
     
     return loss, grad_W
 
-def accuracy(W, X, C): #this function calculates the accuracy of the model's predictions given the weights W, input data X, and true labels C.
+
+"""Return classification accuracy as a percentage."""
+def accuracy(W, X, C): 
     Z = W.T @ X
     # The largest score corresponds to the largest
     # softmax probability.  
