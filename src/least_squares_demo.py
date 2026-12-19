@@ -35,7 +35,8 @@ X, c = A.T, b.T                                  # X: (n, m), c: (1, m)
 
 
 # ---------- 2. The exact answer ----------
-x_star = np.linalg.lstsq(A, b, rcond=None)[0]    # (n, 1)
+# Solve the normal equations
+x_star = np.linalg.solve(A.T @ A, A.T @ b)
 loss_star, _ = least_squares_loss_and_gradient(x_star, X, c)   # the lowest possible loss
 
 

@@ -27,6 +27,7 @@ def plot_history(history, dataset_name, optimizer_name):
 
     plt.xlabel("Epoch")
     plt.ylabel("Accuracy (%)")
+    plt.ylim(0, 100) #easier to read
     plt.title(f"{optimizer_name} - {dataset_name} Accuracy")
     plt.legend()
     plt.grid(True)
@@ -47,6 +48,8 @@ def plot_history(history, dataset_name, optimizer_name):
 
     plt.xlabel("Epoch")
     plt.ylabel("Loss")
+    plt.ticklabel_format(axis="y", style="plain",
+                     useOffset=False) #it shows the exact values on the y axis
     plt.title(f"{optimizer_name} - {dataset_name} Loss")
     plt.legend()
     plt.grid(True)
@@ -58,6 +61,7 @@ def plot_history(history, dataset_name, optimizer_name):
     
     
     
+
 if __name__ == "__main__":
 
     datasets = ["SwissRollData", "GMMData"]
@@ -65,24 +69,33 @@ if __name__ == "__main__":
     for dataset_name in datasets:
 
         Xt, Ct, Xv, Cv = load_dataset(dataset_name)
-    
-        # Initialize weights
-        W = np.zeros((Xt.shape[0], Ct.shape[0]))  # Initialize weights to zeros
+
+        # Initialize weights to zeros
+        W = np.zeros((Xt.shape[0], Ct.shape[0]))
 
         # Create tracker
-        callback, history = make_tracker(Xt, Ct, Xv, Cv, patience=10)
+        callback, history = make_tracker(
+            Xt, Ct, Xv, Cv,
+            patience=25
+        )
 
         # Train the model using SGD
         W_final, optimizer_history = stochastic_grad_descent(
-        W, Xt, Ct,
-        grad_func=softmax_loss_and_gradient,
-        epochs=100,
-        learning_rate=0.01,
-        batch_size=64,
-        callback=callback
-    )
+            W, Xt, Ct,
+            grad_func=softmax_loss_and_gradient,
+            epochs=200,
+            learning_rate=0.01,
+            batch_size=64,
+            callback=callback,
+            stopping_threshold=0,
+            lr_decay=0.5,
+            decay_every=20
+        )
+
         # Plot training results
         plot_history(history, dataset_name, "SGD")
+
+        print("Dataset:", dataset_name)
         print("Number of epochs:", len(history["train_acc"]))
         print("Final training accuracy:", history["train_acc"][-1])
         print("Final validation accuracy:", history["val_acc"][-1])

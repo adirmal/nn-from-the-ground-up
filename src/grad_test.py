@@ -50,27 +50,27 @@ def gradient_test(func, W, X, C):
     print("First error ratios:", first_ratios)
     print("Second error ratios:", second_ratios)
 
-    # Reference lines
-    reference_1 = first_errors[0] * (epsilons / epsilons[0])
-    reference_2 = second_errors[0] * (epsilons / epsilons[0])**2
+        # Create an array of iteration numbers
+    iterations = np.arange(1, len(epsilons) + 1)
 
-    # Plot the errors
+    # Plot the errors on a semi-logarithmic scale
     plt.figure()
 
-    plt.loglog(epsilons, first_errors, label="First error")
-    plt.loglog(epsilons, second_errors, label="Second error")
+    plt.semilogy(iterations, first_errors,
+                label="Zero order approximation")
 
-    plt.loglog(epsilons, reference_1, "--", label="Slope 1")
-    plt.loglog(epsilons, reference_2, "--", label="Slope 2")
+    plt.semilogy(iterations, second_errors,
+                label="First order approximation")
 
-    plt.xlabel("Epsilon")
+    plt.xlabel("k")
     plt.ylabel("Error")
     plt.title("Gradient Test")
     plt.legend()
     plt.grid(True)
 
     os.makedirs("figures", exist_ok=True)
-    plt.savefig("figures/gradient_test.png", dpi=300, bbox_inches="tight")
+    plt.savefig("figures/gradient_test.png",
+                dpi=300, bbox_inches="tight")
     plt.show()
 
     return epsilons, first_errors, second_errors
