@@ -54,7 +54,8 @@ def make_tracker(Xt, Ct, Xv, Cv, sample=1000,patience=10):
         history["train_acc"].append(train_acc)
         history["val_acc"].append(val_acc)
         
-        # Check for improvement in validation loss
+        # Check for improvement in validation accuracy
+
         if val_acc > best_val_acc:
             best_val_acc = val_acc
             epochs_without_improvement = 0

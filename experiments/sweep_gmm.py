@@ -1,7 +1,7 @@
 """
-B4 - learning rate x mini-batch size sweep for softmax regression on GMM (Part I, item 3).
 
-Same grid as A5 (sweep_swiss.py):
+
+Same grid as sweep_swiss.py:
     optimizer      : SGD, Adam
     learning rate  : 0.001, 0.01, 0.1, 0.5
     mini-batch size: 16, 64, 256

@@ -44,33 +44,34 @@ def gradient_test(func, W, X, C):
     second_errors = np.array(second_errors)
 
     # Calculate error ratios
-    first_ratios = first_errors[:-1] / first_errors[1:] #this calculates the ratio of consecutive first errors, which can help assess the convergence rate of the gradient approximation.
-    second_ratios = second_errors[:-1] / second_errors[1:] #this calculates the ratio of consecutive second errors, which can help assess the convergence rate of the gradient approximation.
+    # Expected ratios are 2 and 4 as epsilon is halved.
+    first_ratios = first_errors[:-1] / first_errors[1:] 
+    second_ratios = second_errors[:-1] / second_errors[1:] 
 
     print("First error ratios:", first_ratios)
     print("Second error ratios:", second_ratios)
 
-    # Reference lines
-    reference_1 = first_errors[0] * (epsilons / epsilons[0])
-    reference_2 = second_errors[0] * (epsilons / epsilons[0])**2
+        # Create an array of iteration numbers
+    iterations = np.arange(1, len(epsilons) + 1)
 
-    # Plot the errors
+    # Plot the errors on a semi-logarithmic scale
     plt.figure()
 
-    plt.loglog(epsilons, first_errors, label="First error")
-    plt.loglog(epsilons, second_errors, label="Second error")
+    plt.semilogy(iterations, first_errors,
+                label="Zero order approximation")
 
-    plt.loglog(epsilons, reference_1, "--", label="Slope 1")
-    plt.loglog(epsilons, reference_2, "--", label="Slope 2")
+    plt.semilogy(iterations, second_errors,
+                label="First order approximation")
 
-    plt.xlabel("Epsilon")
+    plt.xlabel("k")
     plt.ylabel("Error")
     plt.title("Gradient Test")
     plt.legend()
     plt.grid(True)
 
     os.makedirs("figures", exist_ok=True)
-    plt.savefig("figures/gradient_test.png", dpi=300, bbox_inches="tight")
+    plt.savefig("figures/gradient_test.png",
+                dpi=300, bbox_inches="tight")
     plt.show()
 
     return epsilons, first_errors, second_errors
@@ -78,7 +79,7 @@ def gradient_test(func, W, X, C):
 
 if __name__ == "__main__":
 
-    from softmax import softmax_loss_and_gradient
+    from src.softmax import softmax_loss_and_gradient
 
     np.random.seed(42) #each time we run the code, we will get the same random numbers and results. This is useful for debugging and reproducibility.
 

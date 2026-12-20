@@ -20,15 +20,15 @@ if __name__ == "__main__":
     dataset_name = "SwissRollData"
     Xt, Ct, Xv, Cv = load_dataset("SwissRollData")
     
-    results = [] #a list thats storing the results of each optimizer, learning rate, and batch size combination for later analysis or comparison.
+    results = [] 	# Store all experiment results
     
-    #the vars below keep track of the best validation accuracy, the corresponding weights, and the history of training and validation metrics for the best model found during the experiments.
+    	# Track the best experiment and its history
     best_val_acc = -np.inf
     best_result = None
     best_history = None
     
     
-    #the loop below is iterating over each optimizer, learning rate, and batch size combination to run the training process and evaluate the model's performance on the specified dataset. It prints out the current configuration being run for clarity.
+    	# Test different optimizers and hyperparameters
     for optimizer_name, optimizer in optimizers.items():
 
         for learning_rate in learning_rates:
@@ -36,7 +36,7 @@ if __name__ == "__main__":
             for batch_size in batch_sizes:
                 print(f"Running {optimizer_name}, "
                                       f"LR={learning_rate}, Batch={batch_size}")
-                np.random.seed(42) #seeing the same results each time because of the same random seed
+                np.random.seed(42) # Use the same random seed for reproducibility
                 W = np.zeros((Xt.shape[0], Ct.shape[0]))  # Initialize weights to zeros
                 callback, history = make_tracker(Xt, Ct, Xv, Cv, patience=25)
                 W_final, optimizer_history = optimizer(
@@ -50,7 +50,7 @@ if __name__ == "__main__":
                     lr_decay=0.5,
                     decay_every=20
                 )
-                final_val_acc = accuracy(W_final, Xv, Cv) #this line is calculating the final validation accuracy of the model after training using the specified optimizer, learning rate, and batch size. It uses the accuracy function to evaluate how well the trained weights (W_final) perform on the validation dataset (Xv, Cv).
+                final_val_acc = accuracy(W_final, Xv, Cv) 	# Calculate accuracy on the full validation set
                 result = {
                     "optimizer": optimizer_name,
                     "learning_rate": learning_rate,
@@ -58,7 +58,7 @@ if __name__ == "__main__":
                     "final_val_acc": final_val_acc
                 }
                 results.append(result)
-                if final_val_acc > best_val_acc: #a test case to check the final validation accuracy of the current model against the best validation accuracy seen so far. If the current model's accuracy is better, it updates the best_val_acc, best_result, and best_history variables to store the details of this new best model.
+                if final_val_acc > best_val_acc: # Keep the experiment with the highest final validation accuracy
                     best_val_acc = final_val_acc
                     best_result = result
                     best_history = history

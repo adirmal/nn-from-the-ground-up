@@ -11,10 +11,11 @@ def load_dataset(name):
     Xv = data["Yv"]
     Cv = data["Cv"]
 
-    # Add bias to the training data
+   # Append a row of ones to absorb the bias into W
+
     Xt = np.vstack([Xt, np.ones((1, Xt.shape[1]))])
 
-    # Add bias to the validation data
+   # Apply the same operation to the validation data
     Xv = np.vstack([Xv, np.ones((1, Xv.shape[1]))])
 
     return Xt, Ct, Xv, Cv
