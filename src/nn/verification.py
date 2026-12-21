@@ -50,7 +50,12 @@ def jacobian_transpose_test(func, q, U, G, rng, name):
 
     # Calculate error ratios
     first_ratios = first_errors[:-1] / first_errors[1:]
-    second_ratios = second_errors[:-1] / second_errors[1:]
+    second_ratios = np.divide(
+    second_errors[:-1],
+    second_errors[1:],
+    out=np.full_like(second_errors[:-1], np.nan),
+    where=second_errors[1:] != 0
+)
 
     print(name)
     print("First error ratios:", first_ratios)

@@ -66,5 +66,65 @@ class DenseLayer:
 
         return dX, {"W": dW, "b": db}
     
+class ResidualBlock:
     
-   
+
+        #width is n, inner_width is d
+        def __init__(self, width, inner_width, activation="tanh"):
+            self.width = width
+            self.inner_width = inner_width
+            self.activation = activation
+
+        def init_params(self, rng):
+            # Initialize weights and biases for the first dense layer
+            W1 = rng.normal(loc=0, scale=0.1, size=(self.inner_width, self.width))
+            b1 = np.zeros((self.inner_width, 1))
+
+            # Initialize weights and biases for the second dense layer
+            W2 = rng.normal(loc=0, scale=0.1, size=(self.width, self.inner_width))
+
+            return {"W1": W1, "b1": b1, "W2": W2}
+
+        def forward(self, X, params):
+
+            # Retrieve the parameters
+            W1 = params["W1"]
+            b1 = params["b1"]
+            W2 = params["W2"]
+
+            # Calculate the affine transformation
+            Z = W1 @ X + b1
+
+            # Apply the activation function
+            A = activate(Z, self.activation)
+
+            # Calculate the output with the skip connection
+            H = X + W2 @ A
+
+            # Save values needed for backward
+            cache = (X, Z, A)
+
+            return H, cache
+
+        def backward(self, U, cache, params):
+
+            # Retrieve cached values
+            X, Z, A = cache
+
+            # Retrieve the weights
+            W1 = params["W1"]
+            W2 = params["W2"]
+            # Calculate the gradient with respect to W2
+            dW2 = U @ A.T
+            # Propagate the gradient to A
+            dA = W2.T @ U
+            # Propagate through the activation function
+            delta = dA * activation_derivative(Z, A, self.activation)
+            # Calculate the gradient with respect to W1
+            dW1 = delta @ X.T
+            # Calculate the gradient with respect to b1
+            db1 = np.sum(delta, axis=1, keepdims=True)
+            # Calculate the input gradient (including the skip connection)
+            dX = U + W1.T @ delta
+            return dX, {"W1": dW1, "b1": db1, "W2": dW2}
+        
