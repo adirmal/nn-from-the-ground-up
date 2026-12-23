@@ -7,7 +7,10 @@ def stochastic_grad_descent(W, X, C, grad_func=None,
                             epochs=100, learning_rate=0.01,
                             batch_size=32, stopping_threshold=1e-6,
                             callback=None, lr_decay=1.0,
-                            decay_every=50):
+                            decay_every=50, rng=None):
+
+    if rng is None:
+        rng = np.random
 
     m = X.shape[1]
     new_w = W.copy()
@@ -23,7 +26,7 @@ def stochastic_grad_descent(W, X, C, grad_func=None,
         lr = learning_rate * lr_decay ** (k // decay_every)
 
         # Randomly shuffle the data samples
-        indices = np.random.permutation(m)
+        indices = rng.permutation(m)
         X = X[:, indices]
         C = C[:, indices]
 
@@ -61,7 +64,11 @@ def adam_sgd(W, X, C, grad_func=None,
              epochs=100, learning_rate=0.01,
              batch_size=32, beta1=0.9, beta2=0.999,
              eps=1e-8, stopping_threshold=1e-6,
-             callback=None, lr_decay=1.0, decay_every=50):
+             callback=None, lr_decay=1.0, decay_every=50,
+             rng=None):
+
+    if rng is None:
+        rng = np.random
 
     m = X.shape[1]
     new_w = W.copy()
@@ -82,7 +89,7 @@ def adam_sgd(W, X, C, grad_func=None,
         lr = learning_rate * lr_decay ** (k // decay_every)
 
         # Randomly shuffle the data samples
-        indices = np.random.permutation(m)
+        indices = rng.permutation(m)
         X = X[:, indices]
         C = C[:, indices]
 

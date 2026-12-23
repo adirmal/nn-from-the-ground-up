@@ -2,9 +2,17 @@ import numpy as np
 from src.softmax import softmax_loss_and_gradient, accuracy
 
 
-def make_tracker(Xt, Ct, Xv, Cv, sample=1000,patience=10, loss_func= None, accuracy_func=None):
-  
-  
+def make_tracker(
+    Xt, Ct, Xv, Cv,
+    sample=1000,
+    patience=10,
+    loss_func=None,
+    accuracy_func=None,
+    rng=None
+):
+    if rng is None:
+        rng = np.random
+
     if loss_func is None:
         def loss_func(W, X, C):
             loss, _ = softmax_loss_and_gradient(W, X, C)
@@ -13,13 +21,13 @@ def make_tracker(Xt, Ct, Xv, Cv, sample=1000,patience=10, loss_func= None, accur
     if accuracy_func is None:
         accuracy_func = accuracy
     # Randomly select training indices
-    train_indices = np.random.choice(
+    train_indices = rng.choice(
         Xt.shape[1],
         size=min(sample, Xt.shape[1]),
         replace=False
     )
     # Randomly select validation indices
-    val_indices = np.random.choice(
+    val_indices = rng.choice(
         Xv.shape[1], 
         size=min(sample, Xv.shape[1]), 
         replace=False

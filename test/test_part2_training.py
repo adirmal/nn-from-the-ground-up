@@ -5,9 +5,10 @@ from src.nn.head import SoftmaxHead
 from src.optimization import stochastic_grad_descent, adam_sgd
 
 
+
 def test_network_training(network, name, seed=42):
 
-    rng = np.random.default_rng(42)
+    rng = np.random.default_rng(seed)
 
     n = 2
     m = 200
@@ -22,16 +23,6 @@ def test_network_training(network, name, seed=42):
     # Convert labels to one-hot encoding
     Y = np.eye(k)[labels].T
 
-    # Create the network
-    layers = [
-        DenseLayer(2,5,"tanh"),      # Dense: 2 -> 5
-        DenseLayer(5,5,"tanh")  # Dense: 5 -> 5
-    ]
-
-    head = SoftmaxHead(5,2)  # Softmax: 5 -> 2
-
-    network = NeuralNetwork(layers, head)
-   
     def objective(theta, X, Y):
         return network.loss_and_grad(X, Y, theta)
 
@@ -55,7 +46,7 @@ def test_network_training(network, name, seed=42):
     epochs = 100
     
     theta_trained, history = stochastic_grad_descent(
-    W=theta,
+    W=theta.copy(),
     X=X,
     C=Y,
     grad_func=objective,
@@ -83,13 +74,11 @@ def test_network_training(network, name, seed=42):
     assert np.isfinite(final_loss)
     assert final_loss < initial_loss
     assert final_accuracy > initial_accuracy
-    assert final_loss < initial_loss
-    assert final_accuracy > initial_accuracy
     
     
     # Train the network using Adam
     theta_adam, history_adam = adam_sgd(
-        W=theta,
+        W=theta.copy(),
         X=X,
         C=Y,
         grad_func=objective,
