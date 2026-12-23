@@ -8,13 +8,37 @@ class SoftmaxHead:
         # Save the dimensions
         self.in_dim = in_dim
         self.num_classes = num_classes
+        
+    def parameter_specs(self):
+        return [
+            ("W", (self.num_classes, self.in_dim)),
+            ("b", (self.num_classes, 1))
+        ]
 
-    def init_params(self, rng):
+    def log_probabilities(self, H, params):
+
+        # Calculate the logits
+        Z = self.logits(H, params)
+
+        # Subtract the maximum logit of each sample
+        z_max = np.max(Z, axis=0, keepdims=True)
+        z_stable = Z - z_max
+
+        # Calculate the sum of exponentials
+        sum_exp_z = np.sum(
+            np.exp(z_stable), axis=0, keepdims=True
+        )
+
+        # Apply logarithm rules to avoid log(0)
+        return z_stable - np.log(sum_exp_z)
+        
+    
+    def init_params(self, rng, scale=0.1):
 
         # Initialize weights
         W = rng.normal(
             loc=0,
-            scale=0.1,
+            scale=scale,
             size=(self.num_classes, self.in_dim)
         )
 
@@ -36,17 +60,7 @@ class SoftmaxHead:
     
     def probabilities(self, H, params):
 
-        Z = self.logits(H, params)
-
-        # Subtract the maximum logit of each sample
-        z_max = np.max(Z, axis=0, keepdims=True)
-        z_stable = Z - z_max
-        # Calculate the exponentials
-        exp_z = np.exp(z_stable)
-        # Normalize each column
-        P = exp_z / np.sum(exp_z, axis=0, keepdims=True)
-
-        return P
+        return np.exp(self.log_probabilities(H, params))
 
 
     def loss_and_backward(self, H, Y, params):
@@ -54,11 +68,14 @@ class SoftmaxHead:
         W = params["W"]
         m = H.shape[1]
 
-        # Calculate probabilities
-        P = self.probabilities(H, params)
+        # Calculate log probabilities directly
+        log_P = self.log_probabilities(H, params)
 
-        # Calculate cross entropy loss
-        loss = -np.sum(Y * np.log(P )) / m
+        # Calculate probabilities for the backward pass
+        P = np.exp(log_P)
+
+        # Calculate the cross-entropy loss
+        loss = -np.sum(Y * log_P) / m
 
         # Calculate the gradient with respect to Z
         delta = (P-Y)/m

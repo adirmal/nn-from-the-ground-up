@@ -14,12 +14,12 @@ class DenseLayer:
         self.out_dim = out_dim
         self.activation = activation
         
-    def init_params(self, rng):
+    def init_params(self, rng, scale=0.1):
 
         # Initialize weights with small random values
         W = rng.normal(
             loc=0, #expected value
-            scale=0.1, #sd
+            scale=scale, #sd
             size=(self.out_dim, self.in_dim)
         )
 
@@ -42,7 +42,11 @@ class DenseLayer:
 
         return H, cache
     
-    
+    def parameter_specs(self):
+        return [
+            ("W", (self.out_dim, self.in_dim)),
+            ("b", (self.out_dim, 1))
+        ]
     
     def backward(self, U, cache, params):
 
@@ -68,20 +72,26 @@ class DenseLayer:
     
 class ResidualBlock:
     
-
+        def parameter_specs(self):
+            return [
+                ("W1", (self.inner_width, self.width)),
+                ("b1", (self.inner_width, 1)),
+                ("W2", (self.width, self.inner_width))
+            ]
+            
         #width is n, inner_width is d
         def __init__(self, width, inner_width, activation="tanh"):
             self.width = width
             self.inner_width = inner_width
             self.activation = activation
 
-        def init_params(self, rng):
+        def init_params(self, rng, scale=0.1):
             # Initialize weights and biases for the first dense layer
-            W1 = rng.normal(loc=0, scale=0.1, size=(self.inner_width, self.width))
+            W1 = rng.normal(loc=0, scale=scale, size=(self.inner_width, self.width))
             b1 = np.zeros((self.inner_width, 1))
 
             # Initialize weights and biases for the second dense layer
-            W2 = rng.normal(loc=0, scale=0.1, size=(self.width, self.inner_width))
+            W2 = rng.normal(loc=0, scale=scale, size=(self.width, self.inner_width))
 
             return {"W1": W1, "b1": b1, "W2": W2}
 

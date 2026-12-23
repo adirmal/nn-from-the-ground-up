@@ -30,6 +30,54 @@ def test_parameter_layout():
     theta2 = layout.pack(unpacked_params)
     assert np.allclose(theta, theta2)
     
+    
+def test_duplicate_names():
+
+    specs = [
+        ("W", (2, 3)),
+        ("W", (3, 4))
+    ]
+
+    try:
+        ParameterLayout(specs)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Duplicate names accepted")
+    
+def test_invalid_parameter_shape():
+
+    layout = ParameterLayout([("W", (2, 3))])
+
+    params = {
+        "W": np.zeros((3, 2))
+    }
+
+    try:
+        layout.pack(params)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Invalid shape accepted")    
+
+
+def test_invalid_theta_shape():
+
+    layout = ParameterLayout([("W", (2, 3))])
+
+    theta = np.zeros(7)
+
+    try:
+        layout.unpack(theta)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Invalid theta shape accepted")
+    
 if __name__ == "__main__":
     test_parameter_layout()
-    print("Parameter layout tests passed")
+    test_duplicate_names()
+    test_invalid_parameter_shape()
+    test_invalid_theta_shape()
+
+    print("All parameter layout tests passed")

@@ -10,7 +10,8 @@ class ParameterLayout:
         start = 0
 
         for name, shape in specs:
-
+            if name in self.layout:
+                raise ValueError(f"Duplicate parameter name: {name}")
             # Calculate the number of elements
             num_elements = np.prod(shape)
 
@@ -33,7 +34,11 @@ class ParameterLayout:
 
             # Retrieve the parameter
             param = params[name]
-            
+            if param.shape != shape:
+                raise ValueError(
+                    f"Invalid shape for {name}: "
+                    f"expected {shape}, got {param.shape}"
+    )
             # Flatten the parameter
             param_flat = param.ravel()
 
@@ -43,6 +48,11 @@ class ParameterLayout:
         return theta
     
     def unpack(self, theta):
+        if theta.shape != (self.num_params,):
+            raise ValueError(
+                f"Expected theta shape {(self.num_params,)}, "
+                f"got {theta.shape}"
+            )
 
         params = {}
 

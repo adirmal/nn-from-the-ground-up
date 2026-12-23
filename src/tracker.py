@@ -2,8 +2,16 @@ import numpy as np
 from src.softmax import softmax_loss_and_gradient, accuracy
 
 
-def make_tracker(Xt, Ct, Xv, Cv, sample=1000,patience=10):
+def make_tracker(Xt, Ct, Xv, Cv, sample=1000,patience=10, loss_func= None, accuracy_func=None):
+  
+  
+    if loss_func is None:
+        def loss_func(W, X, C):
+            loss, _ = softmax_loss_and_gradient(W, X, C)
+            return loss
 
+    if accuracy_func is None:
+        accuracy_func = accuracy
     # Randomly select training indices
     train_indices = np.random.choice(
         Xt.shape[1],
@@ -38,30 +46,31 @@ def make_tracker(Xt, Ct, Xv, Cv, sample=1000,patience=10):
         nonlocal best_val_acc, epochs_without_improvement
 
         # Calculate training loss
-        train_loss, _ = softmax_loss_and_gradient(W, Xt_sample, Ct_sample)
+        train_loss = loss_func(W, Xt_sample, Ct_sample)
 
         # Calculate validation loss
-        val_loss, _ = softmax_loss_and_gradient(W, Xv_sample, Cv_sample)
+        val_loss = loss_func(W, Xv_sample, Cv_sample)
 
         # Calculate training accuracy
-        train_acc = accuracy(W, Xt_sample, Ct_sample)
+        train_acc = accuracy_func(W, Xt_sample, Ct_sample)
 
         # Calculate validation accuracy
-        val_acc = accuracy(W, Xv_sample, Cv_sample)
-        
+        val_acc = accuracy_func(W, Xv_sample, Cv_sample)
+
+        # Store metrics
         history["train_loss"].append(train_loss)
         history["val_loss"].append(val_loss)
         history["train_acc"].append(train_acc)
         history["val_acc"].append(val_acc)
-        
-        # Check for improvement in validation accuracy
 
+        # Check for improvement
         if val_acc > best_val_acc:
             best_val_acc = val_acc
             epochs_without_improvement = 0
         else:
             epochs_without_improvement += 1
-        return epochs_without_improvement >= patience  # Return True if early stopping condition is met
+
+        return epochs_without_improvement >= patience
         
     return callback, history
 
