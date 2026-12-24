@@ -1,0 +1,5 @@
+dataset,architecture,optimizer,depth,width,residual_dim,activation,learning_rate,batch_size,epochs,stopping_threshold,patience,scale,sample,seed,num_parameters,epochs_completed,train_loss,val_loss,train_acc,val_acc
+SwissRollData,standard,sgd,3,8,5,tanh,0.1,64,50,0.0,50,0.1,1000,42,186,50,0.6932192745119721,0.6929597199410462,0.50055,0.5104
+SwissRollData,standard,adam,3,8,5,tanh,0.005,64,50,0.0,50,0.1,1000,42,186,50,0.13495902766115023,0.14633756997169006,0.96735,0.9674
+SwissRollData,residual,sgd,4,8,3,tanh,0.1,64,50,0.0,50,0.1,1000,42,195,50,0.66601187255231,0.6653658193101781,0.56335,0.5636
+SwissRollData,residual,adam,4,8,3,tanh,0.005,64,50,0.0,50,0.1,1000,42,195,50,0.15764039647271194,0.17186339852105625,0.9533,0.9512

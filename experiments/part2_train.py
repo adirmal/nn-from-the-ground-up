@@ -1,3 +1,4 @@
+from time import perf_counter
 import numpy as np
 from experiments.results import save_results, plot_experiment
 
@@ -25,8 +26,17 @@ def run_experiment(
     patience=500,
     scale=0.1,
     sample=1000,
-    seed=42
+    seed=42,
+    track_best=False,
+    full_validation=False,
+    min_epochs=0,
+    lr_decay=1.0,
+    decay_every=50
 ):
+    start = perf_counter()
+    if epochs < 1 or patience < 1 or min_epochs < 0:
+        raise ValueError("Invalid epochs, patience or min_epochs")
+
 
     rng_init = np.random.default_rng(seed)
     rng_optimizer = np.random.default_rng(seed + 1)
@@ -69,7 +79,10 @@ def run_experiment(
 
     # Objective function for the optimizer
     def objective(theta, X, C):
-        return network.loss_and_grad(X, C, theta)
+        loss, gradient = network.loss_and_grad(X, C, theta)
+        if not np.isfinite(loss) or not np.isfinite(gradient).all():
+            raise FloatingPointError("Non-finite loss or gradient")
+        return loss, gradient
 
     # Loss function for the tracker
     def network_loss(theta, X, C):
@@ -90,8 +103,20 @@ def run_experiment(
         patience=patience,
         loss_func=network_loss,
         accuracy_func=network_accuracy,
-        rng=rng_tracker
+        rng=rng_tracker,
+        track_best=track_best,
+        full_validation=full_validation,
+        min_epochs=min_epochs
     )
+
+    stopped = False
+
+    def monitor(epoch, weights):
+        nonlocal stopped
+        if not np.isfinite(weights).all():
+            raise FloatingPointError(f"Invalid parameters at epoch {epoch + 1}")
+        stopped = callback(epoch, weights)
+        return stopped
 
     # Select optimizer
     if optimizer == "sgd":
@@ -112,17 +137,47 @@ def run_experiment(
         epochs=epochs,
         learning_rate=learning_rate,
         batch_size=batch_size,
-        callback=callback,
+        callback=monitor,
         stopping_threshold=stopping_threshold,
+        lr_decay=lr_decay,
+        decay_every=decay_every,
         rng=rng_optimizer
     )
 
-    # Evaluate the trained network on the full datasets
-    train_loss = network_loss(theta_trained, Xt, Ct)
-    val_loss = network_loss(theta_trained, Xv, Cv)
+    completed = len(optimizer_history)
+    if stopped:
+        reason = "patience"
+    elif completed < epochs:
+        reason = "stopping_threshold"
+    else:
+        reason = "max_epochs"
 
-    train_acc = network_accuracy(theta_trained, Xt, Ct)
-    val_acc = network_accuracy(theta_trained, Xv, Cv)
+    # Keep the last iterate for comparison with the best validation epoch.
+    best_epoch = history.get("best_epoch")
+    selected = theta_trained
+    if track_best:
+        best = history.get("best_theta")
+        if (not isinstance(best, np.ndarray) or best.shape != theta.shape
+                or not np.isfinite(best).all() or best_epoch is None
+                or not 1 <= best_epoch <= completed):
+            raise ValueError("Missing or invalid best checkpoint")
+        selected = best.copy()
+
+    def evaluate(weights):
+        if not np.isfinite(weights).all():
+            raise FloatingPointError("Invalid model parameters")
+        metrics = {
+            "train_loss": network_loss(weights, Xt, Ct),
+            "val_loss": network_loss(weights, Xv, Cv),
+            "train_acc": network_accuracy(weights, Xt, Ct),
+            "val_acc": network_accuracy(weights, Xv, Cv)
+        }
+        if not np.isfinite(list(metrics.values())).all():
+            raise FloatingPointError("Invalid evaluation metrics")
+        return metrics
+
+    final_metrics = evaluate(theta_trained)
+    metrics = evaluate(selected) if track_best else final_metrics
 
     # Store experiment results
     results = {
@@ -134,6 +189,8 @@ def run_experiment(
         "residual_dim": residual_dim,
         "activation": activation,
         "learning_rate": learning_rate,
+        "lr_decay": lr_decay,
+        "decay_every": decay_every,
         "batch_size": batch_size,
         "epochs": epochs,
         "stopping_threshold": stopping_threshold,
@@ -142,14 +199,19 @@ def run_experiment(
         "sample": sample,
         "seed": seed,
         "num_parameters": theta.size,
-        "epochs_completed": len(history["train_loss"]),
-        "train_loss": train_loss,
-        "val_loss": val_loss,
-        "train_acc": train_acc,
-        "val_acc": val_acc,
+        "epochs_completed": completed,
+        "best_epoch": best_epoch,
+        "min_epochs": min_epochs,
+        "track_best": track_best,
+        "full_validation": full_validation,
+        "stopping_reason": reason,
+        "duration_seconds": perf_counter() - start,
+        "final_theta": theta_trained,
+        **metrics,  # Existing metric names refer to the selected model.
+        **{f"final_{key}": value for key, value in final_metrics.items()},
         "history": history,
         "optimizer_history": optimizer_history,
-        "theta": theta_trained,
+        "theta": selected,
         "network": network
     }
 
@@ -162,10 +224,9 @@ def run_experiment(
     print("Hidden width:", width)
     print("Number of parameters:", theta.size)
     print("Epochs completed:", results["epochs_completed"])
-    print("Final training loss:", train_loss)
-    print("Final validation loss:", val_loss)
-    print("Final training accuracy:", train_acc)
-    print("Final validation accuracy:", val_acc)
+    print("Stopping reason:", reason)
+    print("Selected epoch:", best_epoch or completed)
+    print("Selected model:", metrics)
 
     return results
 

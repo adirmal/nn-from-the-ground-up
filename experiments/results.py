@@ -34,6 +34,11 @@ def summarize_result(result):
         summary[field] = result[field]
     
 
+    for key in ("best_epoch", "min_epochs", "track_best", "full_validation",
+                "stopping_reason", "duration_seconds", "lr_decay", "decay_every"):
+        summary[key] = result.get(key)
+    for metric in ("train_loss", "val_loss", "train_acc", "val_acc"):
+        summary[f"final_{metric}"] = result.get(f"final_{metric}", result[metric])
     return summary
 
 
@@ -66,7 +71,7 @@ def save_results(results, filepath):
         writer.writeheader()
         writer.writerows(summaries)
         
-def plot_experiment(result, output_dir):
+def plot_experiment(result, output_dir, experiment_name=None):
 
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -86,7 +91,7 @@ def plot_experiment(result, output_dir):
     )
 
     # Create experiment name
-    experiment_name = (
+    experiment_name = experiment_name or (
         f"{result['dataset']}_"
         f"{result['architecture']}_"
         f"{result['optimizer']}_"
@@ -119,6 +124,8 @@ def plot_experiment(result, output_dir):
     plt.xlabel("Epoch")
     plt.ylabel("Loss")
     plt.title(f"Training and Validation Loss\n{title_details}")
+    if result.get("best_epoch"):
+        plt.axvline(result["best_epoch"], color="gray", linestyle="--", label="Best epoch")
     plt.legend()
     plt.grid(True)
     plt.tight_layout()
@@ -141,6 +148,8 @@ def plot_experiment(result, output_dir):
     plt.xlabel("Epoch")
     plt.ylabel("Accuracy")
     plt.title(f"Training and Validation Accuracy\n{title_details}")
+    if result.get("best_epoch"):
+        plt.axvline(result["best_epoch"], color="gray", linestyle="--", label="Best epoch")
     plt.legend()
     plt.grid(True)
     plt.tight_layout()
