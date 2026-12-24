@@ -45,7 +45,7 @@ def save_results(results, filepath):
     # Create the output directory if needed
     filepath.parent.mkdir(parents=True, exist_ok=True)
 
-    # TODO 1: Summarize each experiment
+    #  Summarize each experiment
     summaries = []
 
     for result in results:
@@ -55,7 +55,7 @@ def save_results(results, filepath):
     if not summaries:
         raise ValueError("No results to save. The summaries list is empty.")
     
-    # TODO 2: Get the column names
+    #  Get the column names
     fields = list(summaries[0].keys()) 
 
     # Write the results to a CSV file
@@ -81,6 +81,8 @@ def plot_experiment(result, output_dir):
         f"Depth={result['depth']} | "
         f"Width={result['width']} | "
         f"Params={result['num_parameters']}"
+        f" | LR={result['learning_rate']} | "
+        f"Batch={result['batch_size']} | "
     )
 
     # Create experiment name
